@@ -1,0 +1,594 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta name="x-poe-datastore-behavior" content="local_only"><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://code.jquery.com https://unpkg.com https://d3js.org https://threejs.org https://cdn.plot.ly https://stackpath.bootstrapcdn.com https://maps.googleapis.com https://cdn.tailwindcss.com https://ajax.googleapis.com https://kit.fontawesome.com https://cdn.datatables.net https://maxcdn.bootstrapcdn.com https://code.highcharts.com https://tako-static-assets-production.s3.amazonaws.com https://www.youtube.com https://fonts.googleapis.com https://fonts.gstatic.com https://pfst.cf2.poecdn.net https://puc.poecdn.net https://i.imgur.com https://wikimedia.org https://*.icons8.com https://*.giphy.com https://picsum.photos https://images.unsplash.com; frame-src 'self' https://www.youtube.com https://trytako.com; child-src 'self'; manifest-src 'self'; worker-src 'self'; upgrade-insecure-requests; block-all-mixed-content;">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WWTI 狼人杀人格测试</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&display=swap');
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{font-family:'Noto Sans SC',-apple-system,BlinkMacSystemFont,sans-serif;background:linear-gradient(135deg,#0a0a1a 0%,#1a0a2e 50%,#0a1a2e 100%);color:#e0e0e0;min-height:100vh;overflow-x:hidden}
+        .container{max-width:600px;margin:0 auto;padding:20px;min-height:100vh;display:flex;flex-direction:column;justify-content:center}
+        .stars{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0}
+        .star{position:absolute;background:white;border-radius:50%;animation:twinkle 2s infinite alternate}
+        @keyframes twinkle{0%{opacity:.2}100%{opacity:1}}
+        .screen{position:relative;z-index:1;animation:fadeIn .5s ease}
+        @keyframes fadeIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+        .hidden{display:none!important}
+        #start-screen{text-align:center}
+        .moon{width:120px;height:120px;background:radial-gradient(circle at 35% 35%,#f5e6a3,#e8c84a 50%,#d4a020);border-radius:50%;margin:0 auto 30px;box-shadow:0 0 60px rgba(232,200,74,.4),0 0 120px rgba(232,200,74,.2);position:relative}
+        .moon::after{content:'🐺';position:absolute;font-size:50px;top:50%;left:50%;transform:translate(-50%,-50%)}
+        h1{font-size:2.2em;font-weight:900;background:linear-gradient(135deg,#f0c040,#e8a020);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:8px}
+        .subtitle{font-size:1.1em;color:#8b8bab;margin-bottom:30px;letter-spacing:2px}
+        .desc{color:#9999bb;line-height:1.8;margin-bottom:40px;font-size:.95em}
+        .btn{display:inline-block;padding:16px 48px;background:linear-gradient(135deg,#f0c040,#e8a020);color:#1a0a2e;border:none;border-radius:50px;font-size:1.1em;font-weight:700;cursor:pointer;transition:all .3s;font-family:inherit}
+        .btn:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(240,192,64,.4)}
+        .btn:active{transform:translateY(0)}
+        .progress-bar{width:100%;height:6px;background:rgba(255,255,255,.1);border-radius:3px;margin-bottom:30px;overflow:hidden}
+        .progress-fill{height:100%;background:linear-gradient(90deg,#8b5cf6,#f0c040);border-radius:3px;transition:width .4s ease}
+        .question-number{color:#8b5cf6;font-size:.9em;margin-bottom:12px}
+        .question-text{font-size:1.25em;font-weight:700;line-height:1.6;margin-bottom:24px;color:#f0f0f0}
+        .options{display:flex;flex-direction:column;gap:12px}
+        .option{padding:16px 20px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:12px;cursor:pointer;transition:all .3s;font-size:.95em;line-height:1.5;font-family:inherit;color:#d0d0e0;text-align:left;width:100%}
+        .option:hover{background:rgba(139,92,246,.15);border-color:rgba(139,92,246,.4);transform:translateX(4px)}
+        .option:active{transform:translateX(2px);background:rgba(139,92,246,.25)}
+        .result-card{background:linear-gradient(135deg,rgba(139,92,246,.12),rgba(240,192,64,.08));border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:40px 30px;text-align:center;margin-bottom:24px;position:relative;overflow:hidden}
+        .result-card::before{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:conic-gradient(from 0deg,transparent,rgba(139,92,246,.1),transparent,rgba(240,192,64,.1),transparent);animation:rotateBg 8s linear infinite}
+        @keyframes rotateBg{to{transform:rotate(360deg)}}
+        .result-card>*{position:relative;z-index:1}
+        .result-emoji{font-size:80px;margin-bottom:16px;display:block;animation:bounce 2s ease infinite}
+        @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+        .result-name{font-size:2em;font-weight:900;margin-bottom:4px}
+        .result-title{font-size:1em;color:#f0c040;margin-bottom:20px}
+        .result-traits{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:24px}
+        .trait-tag{padding:6px 14px;background:rgba(139,92,246,.2);border:1px solid rgba(139,92,246,.3);border-radius:20px;font-size:.85em;color:#c4b5fd}
+        .result-desc{color:#b0b0cc;line-height:1.9;font-size:.95em;text-align:left;margin-bottom:20px}
+        .result-advice{background:rgba(240,192,64,.1);border-left:3px solid #f0c040;padding:12px 16px;text-align:left;color:#e8c84a;font-size:.9em;border-radius:0 8px 8px 0;margin-bottom:0}
+        .share-section{text-align:center;margin-top:24px}
+        .btn-secondary{display:inline-block;padding:14px 36px;background:transparent;color:#8b5cf6;border:2px solid #8b5cf6;border-radius:50px;font-size:1em;font-weight:700;cursor:pointer;transition:all .3s;font-family:inherit;margin:6px}
+        .btn-secondary:hover{background:rgba(139,92,246,.15)}
+        .toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(100px);background:rgba(139,92,246,.95);color:white;padding:12px 24px;border-radius:8px;font-size:.9em;transition:transform .3s;z-index:100;white-space:nowrap}
+        .toast.show{transform:translateX(-50%) translateY(0)}
+        .watermark{text-align:center;color:#444;font-size:.75em;margin-top:30px}
+        .score-bar-container{margin-top:20px;text-align:left}
+        .score-bar-label{display:flex;justify-content:space-between;font-size:.8em;color:#8b8bab;margin-bottom:4px}
+        .score-bar-bg{width:100%;height:8px;background:rgba(255,255,255,.08);border-radius:4px;margin-bottom:10px;overflow:hidden}
+        .score-bar-inner{height:100%;border-radius:4px;transition:width 1s ease}
+        @media(max-width:480px){.container{padding:16px}h1{font-size:1.8em}.question-text{font-size:1.1em}.result-card{padding:30px 20px}.result-name{font-size:1.6em}.result-emoji{font-size:60px}.moon{width:90px;height:90px}.moon::after{font-size:38px}}
+    </style>
+</head>
+<body>
+    <div class="stars" id="stars"></div>
+    <div class="container">
+        <div id="start-screen" class="screen">
+            <div class="moon"></div>
+            <h1>WWTI</h1>
+            <p class="subtitle">狼 人 杀 人 格 测 试</p>
+            <p class="desc">
+                你在狼人杀中到底是什么灵魂？<br>
+                是运筹帷幄的指挥官，还是精准反向的毒奶预言家？<br>
+                是救狼毒好人一条龙的反向女巫，<br>
+                还是帮狼人数票的编外第四狼？<br><br>
+                20道纯狼人杀情景题，测出你的真实牌桌人格！
+            </p>
+            <button class="btn" onclick="startQuiz()">🌙 开始测试</button>
+            <p class="watermark">共20题 · 约3分钟 · 17种角色人格</p>
+        </div>
+        <div id="quiz-screen" class="screen hidden">
+            <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+            <div class="question-number" id="q-number"></div>
+            <div class="question-text" id="q-text"></div>
+            <div class="options" id="options"></div>
+        </div>
+        <div id="result-screen" class="screen hidden"></div>
+    </div>
+    <div class="toast" id="toast"></div>
+
+<script>
+(function(){
+    var s=document.getElementById("stars");
+    for(var i=0;i<80;i++){
+        var d=document.createElement("div");d.className="star";
+        var sz=Math.random()*2+1;
+        d.style.cssText="width:"+sz+"px;height:"+sz+"px;left:"+(Math.random()*100)+"%;top:"+(Math.random()*100)+"%;animation-delay:"+(Math.random()*2)+"s;animation-duration:"+(Math.random()*2+1)+"s";
+        s.appendChild(d);
+    }
+})();
+
+var roles = {
+    poison: {
+        name: `毒奶预言家`,
+        emoji: `🔮`,
+        title: `「反向指南针」`,
+        color: `#9b59b6`,
+        desc: `你在狼人杀中是一个充满自信却总走歪路的存在。你验的好人大概率是狼，你站边的队伍一定先崩。但这并不是你的错——你只是拥有一种独特的反向天赋。你的朋友们已经掌握了一套铁律：你说谁好就投谁，你说谁是狼就保谁。从某种意义上来说，你其实是全场最准的预言家——只需要把你的答案反过来就行。虽然你常常坑队友，但你永远充满激情，是牌桌上不可或缺的快乐源泉。`,
+        advice: `下次你觉得某个人是好人的时候…请投了他吧。你的反向直觉才是真正的超能力。`,
+        traits: [`自信满满`,`激情四射`,`天然反指`,`越挫越勇`]
+    },
+    rush: {
+        name: `冲锋悍跳狼`,
+        emoji: `⚡`,
+        title: `「莽就完事了」`,
+        color: `#e74c3c`,
+        desc: `你是牌桌上最有气势的玩家，不管拿到什么身份，开局就是干！当狼人时你第一个悍跳预言家，声音大、气势足、逻辑满；当好人时你也是第一个站出来带节奏的。在你的字典里没有「苟」这个字，要么轰轰烈烈赢，要么轰轰烈烈输。你的队友对你又爱又恨——爱你的果断和勇气，恨你经常一波冲错直接把全队带进沟里。`,
+        advice: `偶尔试试等一等再说，沉默两秒钟不会死的。但我知道你做不到。`,
+        traits: [`气势如虹`,`果断勇猛`,`天不怕地不怕`,`永远冲第一`]
+    },
+    zen: {
+        name: `佛系躺平神`,
+        emoji: `🧘`,
+        title: `「狼人杀养生达人」`,
+        color: `#2ecc71`,
+        desc: `「我没什么想说的，过」——是你的招牌发言。你打狼人杀的目标不是赢，而是活着。你信奉少说少错、不说不错的人生哲学，全程低调发育，能划水就绝不起浪。神奇的是，你这种佛系风格反而经常让你活到最后——因为狼人觉得你没威胁不想刀你，好人也想不起来你的存在。你是狼人杀界的薛定谔式玩家：你到底是好人还是狼？没人知道，因为根本没人注意到你。`,
+        advice: `既然你能活到最后，不如关键时刻站出来一锤定音？你的沉默其实也是一种信息。`,
+        traits: [`佛系养生`,`静观其变`,`低调长寿`,`薛定谔的身份`]
+    },
+    badge: {
+        name: `警徽流领袖`,
+        emoji: `👑`,
+        title: `「天选指挥官」`,
+        color: `#f39c12`,
+        desc: `你天生带有指挥官气质，每一局都志在必得那枚警徽。你的发言逻辑清晰、层层递进、节奏感拉满，让所有人都不自觉地想听你分析。你是那种「让我来安排」型选手，警上发言永远井井有条，归票能力更是一绝。唯一的问题是，你偶尔也会过于自信，把所有人往错误的方向带得信心满满。`,
+        advice: `当领袖很好，但也要听听不同的声音。你不是每次都对的——虽然你觉得你是。`,
+        traits: [`天生领袖`,`逻辑清晰`,`掌控全场`,`警徽永动机`]
+    },
+    guard: {
+        name: `忠诚守卫者`,
+        emoji: `🛡️`,
+        title: `「死也要守护你」`,
+        color: `#3498db`,
+        desc: `你是狼人杀中最深情的存在——一旦认定了一个人，就会死心塌地守护到底。就算全场都在说你保的人是狼，你也会坚定地说「我相信他」。你的忠诚感人肺腑，但翻车时也格外壮烈。你经常上演「我用生命保护你、结果你是狼」的名场面，但你从不后悔，因为在那一刻你的信任是真实的。`,
+        advice: `信任是美德，但也要带上脑子。偶尔怀疑一下你守护的人，不是背叛，是策略。`,
+        traits: [`忠诚可靠`,`至死不渝`,`情义无价`,`偶尔壮烈翻车`]
+    },
+    actor: {
+        name: `深藏功与名`,
+        emoji: `🎭`,
+        title: `「牌桌影帝」`,
+        color: `#8e44ad`,
+        desc: `你是天生的演技派，无论拿到什么身份，面部表情都纹丝不动。当狼人时，你的表演自然流畅，没有任何破绽；当好人时，你反而因为太淡定而被怀疑是狼。你深谙表演的最高境界是不表演的奥义，所有的信息都在你的掌控之中。你从不急着表态，而是默默观察所有人的微表情和语气变化，在最关键的时刻一击致命。`,
+        advice: `演技太好的副作用——当好人时也没人信你。试着偶尔真情流露一下？`,
+        traits: [`面不改色`,`洞察入微`,`深不可测`,`影帝级演技`]
+    },
+    fly: {
+        name: `倒霉垫飞侠`,
+        emoji: `💀`,
+        title: `「首刀/首投收割机」`,
+        color: `#e67e22`,
+        desc: `你什么都没做，但总是第一个出局。狼人第一刀砍你，好人第一轮投你，就连女巫的毒药都莫名其妙地选中你。「我真的是好人啊」——是你的遗言标配，但从来没人听。你已经习惯了在场外默默看完整局的命运，甚至发展出了「观战也很快乐」的阿Q精神。科学无法解释为什么你总是最先出局——也许你脸上自带一种「请投我」的独特气质。`,
+        advice: `试试开局先大声说「我有重要信息要留」——虽然可能不会改变什么，但至少出局时有排面。`,
+        traits: [`天生背锅`,`出局达人`,`观战王者`,`倒霉但乐观`]
+    },
+    knife: {
+        name: `刀神收割者`,
+        emoji: `🗡️`,
+        title: `「精准制导狼刀」`,
+        color: `#c0392b`,
+        desc: `当你是狼人时，你的刀法精准得令人发指。预言家？首刀带走。女巫？二刀解决。猎人？第三刀收割。你拥有一种超自然的直觉，总能在一群人中精准找到最有威胁的角色。好人们闻你色变，你的狼队因你而骄傲。你的座右铭是「先刀最强者」，你的战绩是「三刀清神职」。`,
+        advice: `刀法准是好事，但偶尔也可以刀一些出人意料的目标来迷惑对手，别太有规律了。`,
+        traits: [`精准无误`,`冷静果断`,`战略大师`,`狼队MVP`]
+    },
+    detect: {
+        name: `人形查杀机`,
+        emoji: `🎯`,
+        title: `「FBI级读心术」`,
+        color: `#1abc9c`,
+        desc: `你的直觉准得离谱——光是看一个人的眼神、说话的语气、甚至坐姿的变化，你就能判断他是好人还是狼。你不需要什么复杂的逻辑推理，你的第六感就是最强的预言能力。你是狼人最恐惧的存在，因为在你面前，任何伪装都是徒劳的。你经常说出「我就是觉得他有问题」这种话，而且事后总被证明是对的。`,
+        advice: `虽然直觉很准，但「我就是觉得」的说服力不够。试着把感觉包装成逻辑，让队友也信服。`,
+        traits: [`直觉爆表`,`眼光毒辣`,`第六感超强`,`狼人克星`]
+    },
+    social: {
+        name: `社交牛逼王`,
+        emoji: `🎪`,
+        title: `「狼人杀脱口秀」`,
+        color: `#e91e63`,
+        desc: `你打狼人杀的核心目的不是赢，而是让所有人开心。你的发言永远充满笑点，能把一场紧张的推理变成一场脱口秀。「我觉得他是狼，因为他刚才打了个可疑的喷嚏」——这种话你说得出来。虽然你的分析经常不着边际，但所有人都爱和你玩，因为有你在的局永远不会无聊。你是那种输赢不重要、过程最重要的玩家。`,
+        advice: `偶尔认真一局，你会发现你其实很强的。但我知道你会选择快乐。`,
+        traits: [`天生段子手`,`气氛担当`,`快乐至上`,`人见人爱`]
+    },
+    yinyang: {
+        name: `阴阳怪气师`,
+        emoji: `😏`,
+        title: `「嘴替界天花板」`,
+        color: `#ff6b6b`,
+        desc: `你从不正面指控任何人，但你的每一句话都暗藏杀机。「我也没说他是狼啊，我只是觉得他的发言…挺有意思的」——是你的招牌话术。你用高超的语言艺术让目标浑身不舒服却找不到反驳点，让旁观者心领神会却说不出你哪里不对。你是牌桌上最让人又爱又恨的存在——当你阴阳的是对手时大家觉得你是神；当你阴阳到自己人时全场想打你。`,
+        advice: `有时候直说比暗示有效一百倍。不是所有人都能理解你的弦外之音。`,
+        traits: [`阴阳大师`,`话里有话`,`内涵拉满`,`让人说不出哪里不对`]
+    },
+    zhuge: {
+        name: `赛后诸葛亮`,
+        emoji: `🧠`,
+        title: `「翻牌后的王者」`,
+        color: `#9b59b6`,
+        desc: `游戏中的你沉默寡言、存在感极低，发言要么「过」要么「我同意上家」。但翻牌的那一刻你仿佛被打通了任督二脉——「我第二天就看出来他是狼了」「你们注意到没有他第三天那个微表情」「当时如果听我的根本不会输」。你在复盘环节的表现堪称全场最佳，逻辑清晰、分析到位。唯一的问题是：你游戏中为什么不说？！`,
+        advice: `你的分析能力其实很强——只要你肯在游戏中开口。试试把复盘的话提前到游戏里说？`,
+        traits: [`马后炮王`,`事后诸葛`,`复盘之神`,`沉默中爆发`]
+    },
+    sheep: {
+        name: `无辜小白羊`,
+        emoji: `🐑`,
+        title: `「永远的新手教程」`,
+        color: `#74b9ff`,
+        desc: `「现在是谁的回合？」「我要睁眼还是闭眼？」「女巫是好人还是坏人来着？」——这些是你每局必问的灵魂三连。不管你玩了多少局，每次上桌都像第一次。你的天真无邪反而成了最好的伪装——没有人会怀疑一个连规则都记不清的人是狼。你的存在让全场又无奈又怜爱，大家甚至会自发保护你这个小可爱。你用实力证明了：在狼人杀里，不懂规则有时候比懂规则更强。`,
+        advice: `其实你不需要懂规则。你的懵懂就是你最强的武器——继续保持天真吧。`,
+        traits: [`永远懵圈`,`灵魂提问`,`天然呆萌`,`不懂规则但活得久`]
+    },
+    wolfgood: {
+        name: `好人心狼人`,
+        emoji: `😇`,
+        title: `「卧底界的叛徒」`,
+        color: `#fd79a8`,
+        desc: `你是狼人阵营里最矛盾的存在——拿了狼牌却长了一颗好人心。你不忍心刀朋友，不愿意骗队友，甚至在狼队商量战术时提出「我们能不能别刀那个小姑娘」。你的狼队友们恨得咬牙切齿，因为有你在基本等于三狼变两狼。你经常在不知不觉中帮好人说话、给好人挡刀，堪称狼人阵营最大的内鬼。`,
+        advice: `既然你当狼都在做好事，建议每局直接自爆算了——反正你已经是好人阵营的卧底了。`,
+        traits: [`狼心好人`,`下不了刀`,`良心发现`,`狼队内鬼`]
+    },
+    blindseer: {
+        name: `瞎眼预言家`,
+        emoji: `🔍`,
+        title: `「查遍全场无一狼」`,
+        color: `#a29bfe`,
+        desc: `你拿到预言家牌的那一刻全场好人都要哭了——因为你拥有一种神奇的体质：查谁谁金水，验谁谁好人。你精心策划好的查验计划完美避开了每一个狼人，把所有验人机会都花在了铁好人身上。到了最后一天，你手握一堆金水却找不到一个狼，尴尬得想原地消失。更惨的是，你还上了警徽，全场都在等你的查杀信息，结果你只能说「我…验的都是好人」。`,
+        advice: `下次试试反向查验——你最不想查的那个人，大概率就是狼。`,
+        traits: [`查好人专家`,`金水制造机`,`警徽空转`,`验遍全场无一狼`]
+    },
+    wolfside: {
+        name: `编外狼队好人`,
+        emoji: `🤡`,
+        title: `「狼人最佳第四狼」`,
+        color: `#e17055`,
+        desc: `你是好人阵营里最让队友崩溃的存在——你坚定地站在狼人那边，帮狼人拉票，还冲上去痛骂真正的预言家是假先知。最可怕的是你不是故意的——你是真心实意觉得那个狼人是好人。每次翻牌时全场最崩溃的不是狼人被抓，而是发现你这个好人比三个狼加起来还能帮忙。你的朋友们已经送你一个外号：编外第四狼。`,
+        advice: `当你特别确定一个人是好人时…他大概率是狼。你的判断力和毒奶预言家有得一拼。`,
+        traits: [`编外狼人`,`好人叛徒`,`帮狼数票`,`自信站错边`]
+    },
+    badwitch: {
+        name: `反向操作女巫`,
+        emoji: `🧪`,
+        title: `「救狼毒好一条龙」`,
+        color: `#00b894`,
+        desc: `你是女巫界的噩梦——解药精准救起自刀骗药的狼人，毒药完美毒死苦苦坚持的预言家。你的两瓶药使用效果堪称教科书级别的反面案例，能做到如此精准的反向操作甚至让人怀疑你是不是故意的。但你不是！你每次都经过了深思熟虑才做的决定，你甚至在毒之前还犹豫了好久。只不过…你深思熟虑的结果恰好和正确答案完全相反。`,
+        advice: `下次拿到女巫，两瓶药都别用。什么都不做就是你最大的贡献。`,
+        traits: [`解药送狼`,`毒药送好人`,`双瓶反用`,`深思熟虑但全错`]
+    }
+};
+
+var questions = [
+    {
+        q: `1. 天黑请闭眼，你闭眼后的第一个念头是？`,
+        options: [
+            {text: `A. 在脑子里快速组织等会儿的发言逻辑和战略框架`, scores:{badge:2,detect:1}},
+            {text: `B. 千万别刀我千万别刀我千万别刀我千万别刀我…`, scores:{fly:2,sheep:1}},
+            {text: `C. 竖起耳朵仔细听，判断谁在动、谁犹豫了`, scores:{detect:2,actor:1}},
+            {text: `D. 想好等会儿怎么阴阳怪气地点评每个人的发言`, scores:{yinyang:2,social:1}}
+        ]
+    },
+    {
+        q: `2. 翻开底牌发现自己是狼人，你的第一反应？`,
+        options: [
+            {text: `A. 太好了！是时候展示真正的演技了！`, scores:{actor:2,knife:1}},
+            {text: `B. 第一天直接悍跳预言家！不给对面任何机会！`, scores:{rush:3}},
+            {text: `C. 有点心虚…不太忍心骗身边的朋友`, scores:{wolfgood:3}},
+            {text: `D. 完蛋，我脸上一定写满了「狼」字`, scores:{fly:2,poison:1}}
+        ]
+    },
+    {
+        q: `3. 有人指着你说「我觉得你是狼」，你会？`,
+        options: [
+            {text: `A. 立刻站起来反驳，逻辑全开火力拉满`, scores:{rush:2,badge:1}},
+            {text: `B. 微微一笑：「哦？那你说说你的依据？」`, scores:{actor:2,yinyang:1}},
+            {text: `C. 好吧投我吧…反正你们也不信我`, scores:{fly:2,zen:1}},
+            {text: `D. 用一个骚话化解尴尬，全场哄堂大笑`, scores:{social:3}}
+        ]
+    },
+    {
+        q: `4. 你拿到守卫牌，首夜你会守谁？`,
+        options: [
+            {text: `A. 守那个气场最强、最像预言家的人`, scores:{badge:2,detect:1}},
+            {text: `B. 守自己——活着才能继续保护别人`, scores:{zen:2,fly:1}},
+            {text: `C. 随缘守一个，反正也猜不到狼刀谁`, scores:{sheep:2,badwitch:1}},
+            {text: `D. 守我最信任的那个人，不管别人怎么说`, scores:{guard:3}}
+        ]
+    },
+    {
+        q: `5. 轮到你发言时，你的风格是？`,
+        options: [
+            {text: `A. 逻辑清晰，像法庭辩论一样一环扣一环`, scores:{badge:2,detect:1}},
+            {text: `B. 气势拉满，音量最大，先在气场上压制所有人`, scores:{rush:3}},
+            {text: `C.「过，我没什么想说的」（但翻牌后有一堆话）`, scores:{zen:2,zhuge:1}},
+            {text: `D.「现在是谁的回合？等等我该说什么？」`, scores:{sheep:3}}
+        ]
+    },
+    {
+        q: `6. 下面哪句话最可能从你嘴里说出？`,
+        options: [
+            {text: `A.「我保的人一定是好人！」（然后壮烈翻车）`, scores:{guard:2,wolfside:1}},
+            {text: `B.「我是预言家，查杀…等等好像查的都是好人」`, scores:{blindseer:3}},
+            {text: `C.「他刚才说话时眼神闪烁了一下…」`, scores:{detect:2,knife:1}},
+            {text: `D.「我不针对谁，我是说在座的各位…」`, scores:{yinyang:3}}
+        ]
+    },
+    {
+        q: `7. 你是狼人，狼队夜里讨论战术，你会？`,
+        options: [
+            {text: `A. 主导讨论，冷静分析今晚该刀谁最有利`, scores:{knife:2,badge:1}},
+            {text: `B.「我来悍跳预言家！保证不穿帮！」`, scores:{rush:2,actor:1}},
+            {text: `C.「…能不能别刀我那个朋友，刀别人行吗」`, scores:{wolfgood:3}},
+            {text: `D.「你们安排就好…别问我，我怕说话露馅」`, scores:{fly:2,sheep:1}}
+        ]
+    },
+    {
+        q: `8. 你是女巫，手里有解药和毒药，你会？`,
+        options: [
+            {text: `A. 首夜就毒！兵贵神速！先手制敌！`, scores:{rush:2,poison:1}},
+            {text: `B. 留到关键时刻，精准毒杀确认的狼人`, scores:{knife:2,detect:1}},
+            {text: `C. 救了自刀骗药的狼人，又毒了预言家…事后才知道`, scores:{badwitch:3}},
+            {text: `D. 一直留着不舍得用，到游戏结束两瓶都没动`, scores:{zen:2,guard:1}}
+        ]
+    },
+    {
+        q: `9. 以下哪种情况最让你崩溃？`,
+        options: [
+            {text: `A. 明明是好人却被全场一致投出，没人听你解释`, scores:{fly:3}},
+            {text: `B. 你站边的每一个人，翻牌全部是狼`, scores:{poison:2,wolfside:1}},
+            {text: `C. 当预言家查了一圈全是好人，一个狼都没查到`, scores:{blindseer:3}},
+            {text: `D. 翻牌后才反应过来全场的逻辑线索`, scores:{zhuge:2,sheep:1}}
+        ]
+    },
+    {
+        q: `10. 场上两个人同时跳预言家互相对立，你站谁？`,
+        options: [
+            {text: `A. 快速分析两人发言逻辑，站推理更合理的那个`, scores:{detect:2,badge:1}},
+            {text: `B. 站气势更强的那个！气势弱的肯定心虚`, scores:{rush:2,poison:1}},
+            {text: `C. 我…分不清啊，要不都先留着？`, scores:{sheep:2,zen:1}},
+            {text: `D. 不明确表态，但暗示其中一个发言挺耐人寻味`, scores:{yinyang:2,zhuge:1}}
+        ]
+    },
+    {
+        q: `11. 你是预言家，首夜查到一个狼人，白天你会？`,
+        options: [
+            {text: `A. 直接跳身份报查杀！拿警徽带全场节奏！`, scores:{badge:2,rush:1}},
+            {text: `B. 先不急着跳，暗中观察一轮再决定怎么出牌`, scores:{actor:2,zen:1}},
+            {text: `C. 查到了…但万一被反水怎么办，先不说了吧`, scores:{blindseer:2,sheep:1}},
+            {text: `D. 用暗示的方式引导大家注意那个人`, scores:{yinyang:2,detect:1}}
+        ]
+    },
+    {
+        q: `12. 你死保的人被投票出局，翻牌确实是好人，你会？`,
+        options: [
+            {text: `A. 愤怒拍桌！「我说了他是好人你们不听！」`, scores:{rush:2,guard:1}},
+            {text: `B. 冷静复盘哪里出了问题，调整下一步策略`, scores:{detect:2,zhuge:1}},
+            {text: `C. 默默心疼，暗暗发誓下次一定保护得更好`, scores:{guard:2,wolfgood:1}},
+            {text: `D. 唉…我保人运气一向这样`, scores:{fly:2,badwitch:1}}
+        ]
+    },
+    {
+        q: `13. 有人发了很长一段逻辑分析，你的反应是？`,
+        options: [
+            {text: `A. 认真听完，逐条分析有没有逻辑漏洞`, scores:{detect:2,badge:1}},
+            {text: `B.「说得好！我站他！」（其实没完全听懂）`, scores:{wolfside:2,sheep:1}},
+            {text: `C. 他说这么多一定有问题！真好人不用解释这么多`, scores:{rush:2,poison:1}},
+            {text: `D. 嗯…我觉得他说得「挺有意思」的`, scores:{yinyang:2,actor:1}}
+        ]
+    },
+    {
+        q: `14. 一个全程沉默的人突然在关键时刻跳出来发言，你怎么看？`,
+        options: [
+            {text: `A. 仔细听——沉默的人开口往往有关键信息`, scores:{detect:2,guard:1}},
+            {text: `B. 可疑！沉默这么久突然说话一定有鬼！`, scores:{rush:2,knife:1}},
+            {text: `C. 我也想说来着…但他先说了（其实你什么都没想）`, scores:{zhuge:2,zen:1}},
+            {text: `D. 无所谓…反正他说的我也没太听懂`, scores:{sheep:2,fly:1}}
+        ]
+    },
+    {
+        q: `15. 你是狼人，白天队友被投出局了，你接下来会？`,
+        options: [
+            {text: `A. 立刻表演愤怒：「投错了吧！他是好人啊！」`, scores:{actor:2,rush:1}},
+            {text: `B. 冷静调整策略，晚上精准刀掉最危险的人`, scores:{knife:2,badge:1}},
+            {text: `C. 紧张到不行，感觉所有人的眼睛都在看我`, scores:{fly:2,wolfgood:1}},
+            {text: `D. 发表一段模棱两可的感慨，把水搅浑`, scores:{social:2,yinyang:1}}
+        ]
+    },
+    {
+        q: `16. 投票环节，你通常怎么做？`,
+        options: [
+            {text: `A. 第一个举手表态，立场鲜明绝不含糊`, scores:{rush:2,badge:1}},
+            {text: `B. 先观察别人投谁，再决定自己的票`, scores:{actor:2,zhuge:1}},
+            {text: `C. 投完之后总发现投错了…`, scores:{wolfside:2,badwitch:1}},
+            {text: `D. 犹豫到最后一秒：「等等我们投的谁来着？」`, scores:{sheep:2,fly:1}}
+        ]
+    },
+    {
+        q: `17. 你是猎人，被投出去后你会？`,
+        options: [
+            {text: `A. 精准开枪带走全场最可疑的那个人`, scores:{knife:3}},
+            {text: `B. 先慷慨激昂发表一段遗言，再潇洒开枪`, scores:{social:2,rush:1}},
+            {text: `C. 紧张之下打中了自己的队友…`, scores:{badwitch:2,poison:1}},
+            {text: `D. 带走那个一直威胁我认定的好人的家伙`, scores:{guard:2,badge:1}}
+        ]
+    },
+    {
+        q: `18. 游戏结束翻牌后，你通常会？`,
+        options: [
+            {text: `A. 逐步复盘全局，分析每个关键节点的得失`, scores:{detect:2,badge:1}},
+            {text: `B.「下一局！再来再来！」`, scores:{rush:2,social:1}},
+            {text: `C.「我早就知道他是狼了！」（但你游戏中什么都没说）`, scores:{zhuge:3}},
+            {text: `D. 默默看别人复盘吵架，偶尔微笑`, scores:{zen:2,actor:1}}
+        ]
+    },
+    {
+        q: `19. 你是平民，没有任何技能，你怎么打这局？`,
+        options: [
+            {text: `A. 用发言和逻辑证明价值，主动竞选警长带节奏`, scores:{badge:2,rush:1}},
+            {text: `B. 低调观察，尽量不暴露，关键时刻再站出来`, scores:{zen:2,detect:1}},
+            {text: `C. 跟着大部队投票就行了，少说少错`, scores:{wolfside:1,sheep:1,fly:1}},
+            {text: `D. 虽然没技能但我要替神职挡刀！用命保护他们！`, scores:{guard:2,wolfgood:1}}
+        ]
+    },
+    {
+        q: `20. 最后一局！你被狼刀了，临死留遗言，你会说什么？`,
+        options: [
+            {text: `A. 详细分析场上所有存活玩家的身份给队友参考`, scores:{badge:2,detect:1}},
+            {text: `B.「我知道是谁刀的我！全场听好了——投他！」`, scores:{rush:2,knife:1}},
+            {text: `C.「算了我也不太确定…你们自己判断吧」`, scores:{zen:2,sheep:1}},
+            {text: `D.「唉，我早就说了那个人有问题…当时怎么没人听我的」`, scores:{zhuge:2,blindseer:1}}
+        ]
+    }
+];
+
+var currentQ = 0;
+var scores = {};
+
+function initScores(){
+    scores = {};
+    var keys = Object.keys(roles);
+    for(var i=0;i<keys.length;i++) scores[keys[i]] = 0;
+}
+
+window.startQuiz = function(){
+    initScores();
+    currentQ = 0;
+    document.getElementById("start-screen").classList.add("hidden");
+    document.getElementById("quiz-screen").classList.remove("hidden");
+    document.getElementById("result-screen").classList.add("hidden");
+    showQuestion();
+};
+
+function showQuestion(){
+    var q = questions[currentQ];
+    document.getElementById("progress").style.width = ((currentQ/questions.length)*100)+"%";
+    document.getElementById("q-number").textContent = "第 "+(currentQ+1)+" / "+questions.length+" 题";
+    document.getElementById("q-text").textContent = q.q;
+    var optEl = document.getElementById("options");
+    optEl.innerHTML = "";
+    for(var i=0;i<q.options.length;i++){
+        (function(idx){
+            var btn = document.createElement("button");
+            btn.className = "option";
+            btn.textContent = q.options[idx].text;
+            btn.onclick = function(){ selectOption(idx); };
+            btn.style.animation = "fadeIn .4s ease "+(idx*0.08)+"s both";
+            optEl.appendChild(btn);
+        })(i);
+    }
+    var qs = document.getElementById("quiz-screen");
+    qs.style.animation = "none";
+    qs.offsetHeight;
+    qs.style.animation = "fadeIn .4s ease";
+}
+
+function selectOption(i){
+    var q = questions[currentQ];
+    var s = q.options[i].scores;
+    var keys = Object.keys(s);
+    for(var j=0;j<keys.length;j++){
+        scores[keys[j]] = (scores[keys[j]]||0) + s[keys[j]];
+    }
+    currentQ++;
+    if(currentQ < questions.length) showQuestion();
+    else showResult();
+}
+
+function showResult(){
+    document.getElementById("quiz-screen").classList.add("hidden");
+    var mx = 0, rk = "zen";
+    var keys = Object.keys(scores);
+    for(var i=0;i<keys.length;i++){
+        if(scores[keys[i]] > mx){ mx = scores[keys[i]]; rk = keys[i]; }
+    }
+    var role = roles[rk];
+
+    var sorted = [];
+    for(var i=0;i<keys.length;i++) sorted.push([keys[i], scores[keys[i]]]);
+    sorted.sort(function(a,b){ return b[1]-a[1]; });
+    sorted = sorted.slice(0,5);
+    var maxVal = sorted[0][1] || 1;
+
+    var barColors = ["#f0c040","#8b5cf6","#e74c3c","#2ecc71","#3498db"];
+    var barsHTML = '<div class="score-bar-container">';
+    for(var i=0;i<sorted.length;i++){
+        var k = sorted[i][0], v = sorted[i][1], pct = Math.round((v/maxVal)*100);
+        barsHTML += '<div class="score-bar-label"><span>'+roles[k].emoji+' '+roles[k].name+'</span><span>'+v+'分</span></div>';
+        barsHTML += '<div class="score-bar-bg"><div class="score-bar-inner" style="width:0%;background:'+barColors[i]+'" data-w="'+pct+'%"></div></div>';
+    }
+    barsHTML += '</div>';
+
+    var traitsHTML = "";
+    for(var i=0;i<role.traits.length;i++){
+        traitsHTML += '<span class="trait-tag">#'+role.traits[i]+'</span>';
+    }
+
+    var rs = document.getElementById("result-screen");
+    rs.innerHTML =
+        '<div class="result-card">' +
+            '<span class="result-emoji">'+role.emoji+'</span>' +
+            '<div class="result-name" style="color:'+role.color+'">'+role.name+'</div>' +
+            '<div class="result-title">'+role.title+'</div>' +
+            '<div class="result-traits">'+traitsHTML+'</div>' +
+            '<div class="result-desc">'+role.desc+'</div>' +
+            '<div class="result-advice">💡 '+role.advice+'</div>' +
+            barsHTML +
+        '</div>' +
+        '<div class="share-section">' +
+            '<button class="btn" id="copyBtn">📋 复制结果分享给朋友</button><br><br>' +
+            '<button class="btn-secondary" id="restartBtn">🔄 重新测试</button>' +
+        '</div>' +
+        '<p class="watermark">WWTI 狼人杀人格测试 🐺</p>';
+
+    document.getElementById("copyBtn").onclick = function(){ copyResult(rk); };
+    document.getElementById("restartBtn").onclick = restartQuiz;
+
+    rs.classList.remove("hidden");
+    rs.style.animation = "none";
+    rs.offsetHeight;
+    rs.style.animation = "fadeIn .6s ease";
+    window.scrollTo({top:0, behavior:"smooth"});
+
+    setTimeout(function(){
+        var bars = document.querySelectorAll(".score-bar-inner");
+        for(var i=0;i<bars.length;i++) bars[i].style.width = bars[i].getAttribute("data-w");
+    }, 300);
+}
+
+function copyResult(rk){
+    var role = roles[rk];
+    var url = window.location.href.split("#")[0].split("?")[0];
+    var traitStr = "";
+    for(var i=0;i<role.traits.length;i++) traitStr += "#"+role.traits[i]+" ";
+    var text = "🐺【WWTI 狼人杀人格测试】\n我的测试结果是："+role.emoji+role.name+" "+role.title+"\n"+traitStr+"\n\n来测测你是什么狼人杀人格？👇\n"+url;
+    if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(function(){
+            showToast("已复制！快去分享给朋友吧 🎉");
+        }).catch(function(){ fbCopy(text); });
+    } else {
+        fbCopy(text);
+    }
+}
+
+function fbCopy(text){
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.cssText = "position:fixed;opacity:0";
+    document.body.appendChild(ta);
+    ta.select();
+    try{
+        document.execCommand("copy");
+        showToast("已复制！快去分享给朋友吧 🎉");
+    } catch(e){
+        showToast("复制失败，请手动复制");
+    }
+    document.body.removeChild(ta);
+}
+
+function showToast(msg){
+    var t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    setTimeout(function(){ t.classList.remove("show"); }, 2500);
+}
+
+window.restartQuiz = function(){
+    document.getElementById("result-screen").classList.add("hidden");
+    document.getElementById("start-screen").classList.remove("hidden");
+    window.scrollTo({top:0, behavior:"smooth"});
+};
+</script>
+
+
+</body></html>
